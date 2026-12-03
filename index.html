@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Agents can study their environment before a task arrives and keep thinking while tools run. We measure how this proactive compute scales across nine benchmarks.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Scaling Proactive Compute">
+<meta property="og:title" content="Scaling Proactive Compute: When Agents Anticipate the Task">
+<meta property="og:description" content="Agents can study their environment before a task arrives and keep thinking while tools run. We measure how this proactive compute scales across nine benchmarks.">
+<meta property="og:url" content="https://proactive-compute.stanford.edu/">
+<meta property="og:image" content="https://proactive-compute.stanford.edu/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta property="og:image:alt" content="A meditating robot studies while a second robot receives its notes, over a mountain city">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scaling Proactive Compute: When Agents Anticipate the Task">
+<meta name="twitter:description" content="Agents can study their environment before a task arrives and keep thinking while tools run. We measure how this proactive compute scales across nine benchmarks.">
+<meta name="twitter:image" content="https://proactive-compute.stanford.edu/card.jpg">
+<title>Scaling Proactive Compute</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css?v=20261203x">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.querySelector('details.metric'), {output: 'mathml', delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+</head>
+<body>
+<header class="hero">
+<div class="hero-text">
+  <div class="dateline">Dec 3, 2026 · 8 min read</div><!-- set to the posting date -->
+  <h1>Scaling Proactive Compute: When Agents Anticipate the Task</h1>
+  <div class="authors"><span class="au"><a href="https://shayantalaei.com/">Shayan Talaei</a><sup>1*</sup></span>, <span class="au"><a href="https://www.ginojc.com/">Gino Chiaranaipanich</a><sup>1*</sup></span>, <span class="au"><a href="https://amirzeinali.com/">Amirreza Zeinali</a><sup>1</sup></span>, <span class="au"><a href="https://www.linkedin.com/in/youssefi/">Amir Youssefi</a><sup>2</sup></span>, <span class="au"><a href="https://www.azaliamirhoseini.com/">Azalia Mirhoseini</a><sup>1†</sup></span>, <span class="au"><a href="https://web.stanford.edu/~saberi/">Amin Saberi</a><sup>1†</sup></span></div>
+  <div class="affil"><sup>1</sup>Stanford University, <sup>2</sup>Meta · <sup>*</sup>Equal contribution, <sup>†</sup>Equal senior authorship</div>
+  <div class="hlinks"><a class="hl" href="https://arxiv.org/abs/2612.00191" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3z M10 1v3h3 M5 7h6 M5 9.5h6 M5 12h4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Paper</span></a><a class="hl" href="https://github.com/ScalingIntelligence/proactive-compute"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0z" fill="currentColor"/></svg><span>Code</span></a></div>
+</div>
+</header>
+
+<figure class="thumb"><img src="thumbnail.jpg?v=3" alt="A robot in a red cloak meditates on a mountaintop above a city, surrounded by thought bubbles of files, code and ideas, and sends what it learned in a green stream to a second robot waiting for its task." width="2000" height="857"></figure>
+
+<div class="shell"><main>
+
+<div class="tldr"><p><b class="tl-lab">TL;DR:</b> Today's agents are mostly reactive, and they spend much of their time waiting even though they have access to their environment the whole time. We show that they become more effective as they grow more proactive. We let agents study their environment while they wait for new tasks or tool calls, by spending what we call <i>proactive compute</i>, and we scale it as an axis of inference complementary to test-time compute.</p></div>
+<p>When an agent spawns in a codebase, it won't explore the code until you ask a question. When it runs a tool, it just sits there, waiting for the result. But people don't work this way! Students don't wait for the exam to start before opening the textbook, and chess players don't go to sleep while their opponents think.</p>
+<p>Instead of being reactive, agents can use this idle time by spending what we call <i>proactive compute.</i> They can study the available context <a href="https://arxiv.org/abs/2504.13171" target="_blank" rel="noopener" title="Lin et al., 2025">before a task arrives</a>, or plan ahead <a href="https://arxiv.org/abs/2605.22154" target="_blank" rel="noopener" title="Choi et al., 2026">while they wait for tool results</a>. In this work, we study how proactive compute scales: we sweep the proactive study budget from 64 to 128k tokens across nine benchmarks and three model families, and measure how accuracy, latency, and cost change with scale. We ask:</p>
+<p class="ask"><em>How does agent performance scale with proactive compute, and what makes it effective at large budgets?</em></p>
+<p>We find that an agent that has studied its context reaches the same accuracy with a fraction of the test-time tokens and far fewer tool calls, and an agent that keeps working while its tools run gets ahead in wall-clock time. Because every task on the same context reuses the study, we can amortize its cost over multiple tasks. Overall, we view proactive compute as a second axis of scaling, complementary to test-time compute.</p>
+
+<figure id="fig-1" class="fig wide" data-fig="study" data-alt="A robot meditates while the real 16k-token study trace of the CEKit repository streams by and a tree of files read grows; the trace and tree collapse into a book, which moves to the left half and puts a copy into each of three sessions; the same three questions run in three sessions on the right with no study, and all six bars grow on one clock while counters give thinking tokens and tool calls">
+  <div class="stage"></div>
+  <figcaption><b>Figure 1: Proactive agents can study a context to save tokens and tool calls at test-time.</b> Here, DeepSeek-V4-Flash studies the CEKit repository for 16k tokens before the task arrives. <span class="c-wide">The three sessions on the left get the study and the three on the right do not.</span><span class="c-narrow">The three sessions at the top get the study and the three below do not.</span> Questions and context come from SWE-QA-Pro.</figcaption>
+</figure>
+
+<h2 id="setup">Proactive agents use idle time to study the context and plan ahead</h2>
+<p>In the <em>offline</em> setting, when the agent is waiting for its task, the agent explores the context <i>C</i> before the task <i>q</i> arrives and writes a trace of <i>P</i> tokens, which we call the <em>study</em> (<a href="#fig-2">Figure 2</a>). When the task <i>q</i> arrives, the study stays in its history, and the same agent, now the <em>solver</em>, solves the task using <i>T</i> test-time tokens. In the <em>online</em> setting, when the agent is waiting for a tool result, it writes up to <i>P</i> tokens per wait while a command runs in the background, and a command that finishes early cuts the wait short.</p>
+
+<figure id="fig-2" class="fig wide"><a class="zoomable" href="fig/method_timeline.jpg" target="_blank" rel="noopener" aria-label="Open Figure 2 at full size"><img src="fig/method_timeline.jpg" alt="Two timelines. Top: a proactive agent studies the context before the task arrives, then thinks ahead while each tool call runs. Bottom: a reactive agent stays idle before the task and during each tool call." width="2000" height="959"></a><p class="tap-hint">Tap to enlarge</p>
+  <figcaption><b>Figure 2: Timelines of a proactive and a reactive agent.</b> Before a task arrives (offline setting), the proactive agent studies the available context. After the task arrives (online setting), it uses the time spent waiting for tool results to anticipate possible outcomes and prepare its next steps. The reactive agent (bottom) stays idle during both periods.</figcaption>
+</figure>
+
+<p>We control both budgets exactly with <a href="https://arxiv.org/abs/2501.19393" target="_blank" rel="noopener" title="Muennighoff et al., 2025">budget forcing</a>. If the model stops early, we tell it to keep going, and if it goes over, we cut it off at our desired budget. We sweep <i>P</i> from 0 to 128k and <i>T</i> from 64 to 64k tokens. We evaluate 9 benchmarks: two software-engineering benchmarks, <a href="https://arxiv.org/abs/2603.16124" target="_blank" rel="noopener" title="Cai et al., 2026">SWE-QA-Pro</a> and <a href="https://jacobxli.com/blog/2026/machine-studying/" target="_blank" rel="noopener" title="Li et al., 2026">StudyBench</a>; two algorithmic reasoning benchmarks, <a href="https://arxiv.org/abs/1911.01547" target="_blank" rel="noopener" title="Chollet, 2019">ARC-AGI-1</a> and <a href="https://arxiv.org/abs/2502.09933" target="_blank" rel="noopener" title="Yan et al., 2025">MIR-Bench</a>; one legal knowledge-work benchmark, <a href="https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark" target="_blank" rel="noopener" title="Grupen et al., 2026">Harvey LAB</a>; and four math contests from AIME and HMMT.</p>
+
+<details class="metric qex">
+  <summary>Example: the solver uses the study (StudyBench, DSPy)</summary>
+  <p><b>Context <i>C</i>:</b> the DSPy repository. DeepSeek-V4-Flash, <i>P</i> = 16k, <i>T</i> = 256.</p>
+  <p><b>Study (excerpt):</b> near the end of its 16k-token study, the agent reads <code>dspy/predict/react.py</code>:</p>
+  <pre class="qcode">105  trajectory[f"thought_{idx}"] = pred.next_thought
+106  <span class="exhl">trajectory[f"tool_name_{idx}"]</span> = pred.next_tool_name
+107  <span class="exhlb">trajectory[f"tool_args_{idx}"]</span> = pred.next_tool_args</pre>
+  <p><b>Task <i>q</i> (paraphrased):</b> My <code>dspy.ReAct</code> agent has an <code>add</code> tool. I want a metric that gives credit only when the answer is correct <em>and</em> the agent actually called <code>add</code>. My metric checks <code>pred.tool_calls</code>, but it never awards credit. Write a small runnable harness that scores this correctly.</p>
+  <p><b>Solver (excerpt, no tool calls):</b></p>
+  <pre class="qcode"># NOTE: ReAct does NOT populate `pred.tool_calls'. It returns a Prediction [...] plus a `trajectory' dict containing <span class="exhl">`tool_name_{idx}'</span>, <span class="exhlb">`tool_args_{idx}'</span> [...] That is where we must look for tool usage.</pre>
+</details>
+
+<details class="metric qex">
+  <summary>Example: the study finds where override paths are anchored (SWE-QA-Pro, CEKit)</summary>
+  <p><b>Context <i>C</i>:</b> the CEKit repository, explored with the same read, list and search tool as the solver. DeepSeek-V4-Flash, <i>P</i> = 16k, <i>T</i> = 64.</p>
+  <p><b>Task <i>q</i>:</b> How does CEKit’s descriptor override system coordinate between configuration loading, descriptor merging, and path resolution when processing override files?</p>
+  <p><b>Study:</b> in its first 16k tokens the agent makes 215 tool calls. It reads the CLI, the descriptor classes, the documentation and the tests. One of the files is <code>cekit/generator/base.py</code>, which loads each override with <span class="exhl"><code>os.path.dirname(os.path.abspath(override))</code></span> as its directory.</p>
+  <p><b>Solver with the study (excerpt, no tool calls):</b> “Each parsed override is then wrapped in an <code>Overrides</code> descriptor with <span class="exhl"><code>os.path.dirname(os.path.abspath(override))</code></span> used as its artifact directory (<code>cekit/generator/base.py: 37-50</code>). This is where path resolution for override files is anchored: a relative <code>path</code> artifact inside an override is later resolved relative to the override file’s directory […]”</p>
+  <p><b>Solver without the study (excerpt, no tool calls):</b> “This method receives the override file paths, resolves them relative to the current working directory (or the image definition’s directory if <code>--overrides</code> are given as relative paths), and loads each file.”</p>
+</details>
+
+<h2 id="offline">Studying reduces the tokens needed for the same accuracy</h2>
+<p>Studying helps most when latency (time to answer) is critical and the solver has little budget at test time (<a href="#fig-3">Figure 3</a>). On SWE-QA-Pro, a 128k-token study lets DeepSeek-V4-Flash answer as accurately with 64 test-time tokens as it does with about 950 tokens and no study (15× fewer).</p>
+<p>We summarize each curve on the Accuracy vs Test Budget plot using a metric called <i>test-time efficiency,</i> which is calculated from the area under the curve.</p>
+
+<details class="metric">
+  <summary>Test-time efficiency <i>E</i></summary>
+  <p>Test-time efficiency is the ability to achieve higher accuracy at lower test-time budgets. To summarize the whole accuracy–<i>T</i> curve in a single number, we adapt the expertise metric of <a href="https://jacobxli.com/blog/2026/machine-studying/" target="_blank" rel="noopener" title="Li et al., 2026">Machine Studying</a> and define <i>E</i> as the area under the curve with <i>T</i> on a log scale, normalized by the curve’s width. Each doubling of <i>T</i> counts equally:</p>
+  <div class="eqn">\[ E(P) = \frac{\sum_k w_k \, \tfrac{1}{2}\big(a_k + a_{k+1}\big)}{\sum_k w_k}, \] \[ a_k = \mathrm{acc}(P, T_k), \quad w_k = \log_2 \frac{T_{k+1}}{T_k}, \]</div>
+  <p class="eqn-note">where \(T_1 < T_2 < \dots\) are the tested budgets.</p>
+</details>
+
+<figure id="fig-3" class="fig wide" data-fig="offline" data-alt="For nine benchmarks, accuracy against test budget per study budget, and the gain in test-time efficiency against study budget">
+  <div class="stage"></div>
+  <figcaption><b>Figure 3: Proactive studying raises test-time efficiency on all nine benchmarks.</b> <span class="c-wide">Each benchmark has two panels. The left panel shows accuracy against the test budget <i>T</i>, with one curve per study budget <i>P</i>. The right panel shows how much the study raises test-time efficiency <i>E</i> over no study, in percentage points (pp), and the label gives that gain for a 128k-token study.</span><span class="c-narrow">Each benchmark shows accuracy against the test budget <i>T</i>, with one curve per study budget <i>P</i>. The label gives how much a 128k-token study raises test-time efficiency <i>E</i> over no study, in percentage points (pp).</span> Results are the mean of 3 seeds for the model selected above. <span class="c-narrow">Tap a benchmark to see the gain in <i>E</i> against <i>P</i> and an example context <i>C</i> and task <i>q</i>.</span></figcaption>
+</figure>
+
+<h2 id="how">Proactive agents save tool calls and thinking tokens while keeping accuracy</h2>
+<p>With the study in context, the solver makes fewer tool calls (<a href="#fig-4">Figure 4</a>): at the largest test budget, a 128k study cuts tool calls by 10× on StudyBench, 4× on SWE-QA-Pro and 1.7× on Harvey LAB. When the solver sets its own budget, a 16k study on SWE-QA-Pro more than halves its thinking and cuts its tool calls tenfold at matched accuracy. On Harvey LAB the uncapped solver can stop too early. All these savings come while the model keeps almost the same accuracy as without a study.</p>
+
+<figure id="fig-4" class="fig wide" data-fig="tools" data-alt="Tool calls per task against test budget, and natural thinking tokens against study budget, for three benchmarks">
+  <div class="stage"></div>
+  <figcaption><b>Figure 4: Tool calls per task vs test budget (top), and the uncapped solver’s thinking tokens against study budget, relative to no study (bottom).</b> Arrows show the drop from no study to the largest study. DeepSeek-V4-Flash, 30 tasks per benchmark.</figcaption>
+</figure>
+
+<h2 id="harvey">Studying a 112M‑token filesystem</h2>
+<p>In the experiments so far, our studies are contained in one context window (&lt;1M). But we wanted to see if we could scale studying beyond a context window to millions of tokens, and huge contexts. On <a href="https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark" target="_blank" rel="noopener" title="Grupen et al., 2026">Harvey LAB</a>, a 112M-token filesystem from a fictitious law firm, we find that 1) making the study specific to the structure of the context helps a lot, 2) parallel and serial agents can scale proactive compute to millions of tokens, and 3) a hierarchical summary matches the highest expertise at a lower cost.</p>
+<figure id="fig-5" class="fig wide" data-fig="harvey" data-alt="Test-time efficiency against the list price of the study for each studying method, with RAG and an RLM study as reference points">
+  <div class="stage"></div>
+  <figcaption><b>Figure 5: Test-time efficiency (<i>T</i> ≤ 16k) against the price of each studying method.</b> Prices include input tokens, and for <i>N</i> agents they include writing each agent’s summary. Numbers next to points give the number of agents <i>N</i>. RAG and an RLM study are reference points. DeepSeek-V4-Flash, 120 tasks.</figcaption>
+</figure>
+
+<h2 id="online">Agents that work while commands run beat the median human up to 2× sooner</h2>
+<p>On eight <a href="https://arxiv.org/abs/2410.07095" target="_blank" rel="noopener" title="Chan et al., 2025">MLE-Bench</a> (Kaggle) tasks, an agent works in a shell for two hours on one B200 GPU. While a command runs, the proactive agent keeps working for up to 1k, 4k or 16k tokens, while the reactive agent sits idle.</p>
+<p>Half of the 16k agent’s sessions beat the median human after 24 minutes (<a href="#fig-6">Figure 6</a>), compared to 49 minutes for the reactive agent, about 2× sooner.</p>
+
+<figure id="fig-6" class="fig wide" data-fig="online" data-part="grid" data-alt="Share of seeds that have beaten the median human over a two-hour session, for eight tasks and four agents">
+  <div class="stage"></div>
+  <figcaption><b>Figure 6: Percentage of seeds that have beaten the median human, per task.</b> Grey curves are reactive agents, green curves are proactive agents. Results are for the model selected above; bands are 95% CIs.</figcaption>
+</figure>
+
+<p>To get to the median human score, the 16k agents generate about 1.7× as many tokens as the reactive agents do, spending tokens for faster wall-clock performance (<a href="#fig-7">Figure 7</a>).</p>
+
+<figure id="fig-7" class="fig wide" data-fig="online" data-part="idle" data-alt="Share of the session spent generating tokens, and the split of the session into reactive compute, proactive compute and idle time, for four agents">
+  <div class="stage"></div>
+  <figcaption><b>Figure 7: Share of the session spent generating tokens, and the split of the session so far into reactive compute, proactive compute and idle time.</b> Means over the eight tasks, for the model selected above.</figcaption>
+</figure>
+
+
+
+<h2 id="conclusion">A future full of proactive agents</h2>
+<p>We think proactive agents will become the norm. We envision a future full of proactive agents that work alongside us all the time. One reads the new papers in your field while your experiment runs. Another fixes the flaky tests in your codebase overnight. Another sees a storm in tomorrow’s forecast and rebooks your flight before you check your email.</p>
+<p>Today, most systems improve only when someone asks. With proactive agents, this work can continue between questions, and find problems and opportunities we didn't know we should ask for.</p>
+<figure class="fig wide closing"><img src="civ3.jpg" alt="A sunny coastal city of white robot agents on hills, rooftops and a bridge, each with a thought bubble holding code, a gear, a chart, a check mark or a light bulb; a snowy mountain and wind turbines rise behind them." width="2000" height="1333"></figure>
+
+<h2 id="acks">Acknowledgements</h2>
+<p class="nojust">We thank the members of the <a href="https://ldr.stanford.edu/" target="_blank" rel="noopener">Language, Data, and Reasoning (LDR) Lab</a> and the <a href="https://scalingintelligence.stanford.edu/" target="_blank" rel="noopener">Scaling Intelligence Lab</a> for constructive feedback and helpful comments on this work, in particular Mridul Agarwal, Agam Bhatia, Tanvir Bhathal, Ethan Boneh, Francois Costa, Miria Feng, Alexander Huang, Senem Işık, Hangoo Kang, Seil Kang, Ishan Khare, Hermann Kumbong, Jacky Kwok, Yuzhen Mao, Anay Mehrotra, Iddah Mlauzi, Avanika Narayan, Jon Saad-Falcon, Arshia Soltani Moakhar, Tarun Suresh, Xizhi Tan, Kaitlyn Wang, Annika Young, and Fangzhao Zhang. We are especially grateful to Amin Karbasi for discussions in the early stages of this project that helped shape its direction.</p>
+<p>We thank Meta for generously providing GPU compute resources that supported part of the experiments in this work, and we gratefully acknowledge computing resources provided by Stanford’s Marlowe Computing Instrument.</p>
+
+</main></div>
+<script>
+// in-page links scroll without writing a #hash into the URL, and a hash left from an earlier visit is cleared,
+// so the page always opens at the top (a stored #bibtex made it open at the bottom)
+if (location.hash) { history.replaceState(null, '', location.pathname + location.search); scrollTo(0, 0); }
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); } });
+</script>
+<script src="anim.js?v=20261203u"></script>
+</body>
+</html>
+
+</body></html>
